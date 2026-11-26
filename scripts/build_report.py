@@ -18,6 +18,8 @@ ARTIFACTS = ROOT / "artifacts"
 OUT_DOCX = ROOT / "Smart_Parking_Management_System_SDF_Assignment.docx"
 FALLBACK_DOCX = ROOT / "Smart_Parking_Management_System_SDF_Assignment_25Pages.docx"
 
+LOGO_PATH = ARTIFACTS / "university_logo.png"
+
 NAVY = RGBColor(0x0F, 0x17, 0x2A)
 BLUE = RGBColor(0x1D, 0x4E, 0xD8)
 SLATE = RGBColor(0x33, 0x41, 0x55)
@@ -54,23 +56,95 @@ def set_table_borders(table, color="CBD5E1") -> None:
     tblPr.append(borders)
 
 
+def _populate_header(header_obj, line1: str, line2: str, logo_width_in: float = 1.55) -> None:
+    # Remove default empty paragraph so header starts flush at top
+    first_p = header_obj.paragraphs[0]
+    tbl = header_obj.add_table(rows=1, cols=2, width=Inches(6.8))
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+
+    left_cell, right_cell = tbl.rows[0].cells
+    left_cell.width = Inches(2.4)
+    right_cell.width = Inches(4.4)
+    left_cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+    right_cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+
+    for c in (left_cell, right_cell):
+        set_cell_margins(c, top=20, bottom=55, left=0, right=0)
+        tcPr = c._tc.get_or_add_tcPr()
+        tcPr.append(
+            parse_xml(
+                f'<w:tcBorders {nsdecls("w")}>'
+                f'<w:top w:val="none"/><w:left w:val="none"/><w:right w:val="none"/>'
+                f'<w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>'
+                f"</w:tcBorders>"
+            )
+        )
+
+    lp = left_cell.paragraphs[0]
+    lp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    lp.paragraph_format.space_before = Pt(0)
+    lp.paragraph_format.space_after = Pt(0)
+    lp.add_run().add_picture(str(LOGO_PATH), width=Inches(logo_width_in))
+
+    rp = right_cell.paragraphs[0]
+    rp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    rp.paragraph_format.space_before = Pt(0)
+    rp.paragraph_format.space_after = Pt(0)
+    rp.paragraph_format.line_spacing = 1.12
+    r1 = rp.add_run(line1 + "\n")
+    r1.font.name = "Calibri"
+    r1.font.size = Pt(9.5)
+    r1.font.bold = True
+    r1.font.color.rgb = NAVY
+
+    r2 = rp.add_run(line2)
+    r2.font.name = "Calibri"
+    r2.font.size = Pt(9.0)
+    r2.font.bold = True
+    r2.font.color.rgb = BLUE
+
+    # Remove the initial blank paragraph safely
+    first_p._element.getparent().remove(first_p._element)
+
+
 def add_header_footer(section) -> None:
     section.different_first_page_header_footer = True
 
-    header = section.header
-    hp = header.paragraphs[0]
-    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    hr = hp.add_run("ParkIQ — Smart Parking Management System  |  SDF Term Assignment")
-    hr.font.name = "Calibri"
-    hr.font.size = Pt(8.5)
-    hr.font.color.rgb = MUTED
+    # First page header (Cover page)
+    _populate_header(
+        section.first_page_header,
+        "Faculty of Engineering & Technology",
+        "Department of Computer Science & Engineering",
+        logo_width_in=1.6,
+    )
+
+    # Remaining pages header (Pages 2+)
+    _populate_header(
+        section.header,
+        "Department of Computer Science & Engineering",
+        "ParkIQ Project Report",
+        logo_width_in=1.5,
+    )
+
+    # Black page border on the first page ONLY
+    sectPr = section._sectPr
+    pgBorders = parse_xml(
+        f'<w:pgBorders {nsdecls("w")} w:display="firstPage" w:offsetFrom="page">'
+        f'<w:top w:val="single" w:sz="16" w:space="18" w:color="000000"/>'
+        f'<w:left w:val="single" w:sz="16" w:space="18" w:color="000000"/>'
+        f'<w:bottom w:val="single" w:sz="16" w:space="18" w:color="000000"/>'
+        f'<w:right w:val="single" w:sz="16" w:space="18" w:color="000000"/>'
+        f"</w:pgBorders>"
+    )
+    sectPr.append(pgBorders)
 
     footer = section.footer
     p = footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    r1 = p.add_run("Department of Computer Science & Engineering  |  Page ")
+    r1 = p.add_run("Ramaiah University of Applied Sciences — Department of Computer Science & Engineering  |  Page ")
     r1.font.name = "Calibri"
-    r1.font.size = Pt(9)
+    r1.font.size = Pt(8.5)
     r1.font.color.rgb = MUTED
     fld = parse_xml(r'<w:fldSimple %s w:instr="PAGE"/>' % nsdecls("w"))
     p._p.append(fld)
@@ -121,8 +195,8 @@ def add_heading_3(doc: Document, text: str) -> None:
 
 def add_body(doc: Document, text: str, bold_prefix: str = "") -> None:
     p = doc.add_paragraph()
-    p.paragraph_format.space_after = Pt(4.5)
-    p.paragraph_format.line_spacing = 1.14
+    p.paragraph_format.space_after = Pt(4.0)
+    p.paragraph_format.line_spacing = 1.12
     if bold_prefix:
         rb = p.add_run(bold_prefix)
         rb.font.name = "Calibri"
@@ -315,7 +389,7 @@ def add_code_block(doc: Document, title: str, code_text: str, font_pt: float = 7
 def build_cover_page(doc: Document) -> None:
     p_top = doc.add_paragraph()
     p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_top.paragraph_format.space_before = Pt(24)
+    p_top.paragraph_format.space_before = Pt(12)
     p_top.paragraph_format.space_after = Pt(4)
     r_course = p_top.add_run("SOFTWARE DEVELOPMENT FUNDAMENTALS (SDF) — TERM ASSIGNMENT REPORT")
     r_course.font.name = "Calibri"
@@ -325,17 +399,17 @@ def build_cover_page(doc: Document) -> None:
 
     p_title = doc.add_paragraph()
     p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_title.paragraph_format.space_before = Pt(16)
-    p_title.paragraph_format.space_after = Pt(8)
+    p_title.paragraph_format.space_before = Pt(10)
+    p_title.paragraph_format.space_after = Pt(6)
     r_title = p_title.add_run("Smart Parking Management System\n(ParkIQ)")
     r_title.font.name = "Calibri"
-    r_title.font.size = Pt(28)
+    r_title.font.size = Pt(26)
     r_title.font.bold = True
     r_title.font.color.rgb = NAVY
 
     p_sub = doc.add_paragraph()
     p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_sub.paragraph_format.space_after = Pt(22)
+    p_sub.paragraph_format.space_after = Pt(16)
     r_sub = p_sub.add_run(
         "Comprehensive Software Engineering Report: Problem Analysis, Stakeholder Modeling,\n"
         "Requirements Specification, UML 2.5 Architecture, Implementation, and Verification"
@@ -419,10 +493,12 @@ def run_live_tests() -> str:
 def main() -> None:
     doc = Document()
     for section in doc.sections:
-        section.top_margin = Inches(0.75)
-        section.bottom_margin = Inches(0.75)
+        section.top_margin = Inches(0.92)
+        section.bottom_margin = Inches(0.68)
         section.left_margin = Inches(0.85)
         section.right_margin = Inches(0.85)
+        section.header_distance = Inches(0.28)
+        section.footer_distance = Inches(0.30)
         add_header_footer(section)
 
     build_cover_page(doc)
@@ -792,7 +868,7 @@ def main() -> None:
         "OCCUPIED and creating an ACTIVE ParkingTicket—before a join bar synchronizes them. At exit, a decision diamond "
         "evaluates whether the calculated fee exceeds ₹0.00 (skipping payment inside the 15-minute grace window)."
     )
-    add_figure(doc, ARTIFACTS / "uml_activity.png", "Figure 5.4: UML Activity Diagram — Entry Decision Gates, Fork/Join Concurrency, and INR Fee Settlement.", width_in=5.45)
+    add_figure(doc, ARTIFACTS / "uml_activity.png", "Figure 5.4: UML Activity Diagram — Entry Decision Gates, Fork/Join Concurrency, and INR Fee Settlement.", width_in=5.2)
 
     add_heading_1(doc, "5.5 Class Diagram — Domain Model & Service Layer", page_break=True)
     add_body(
@@ -898,7 +974,7 @@ def main() -> None:
         doc,
         ARTIFACTS / "app_dashboard.png",
         "Figure 7.1: Live Parking Dashboard showing Zones A–C slot telemetry, KPI cards, and INR (₹) tariff schedule.",
-        width_in=5.75,
+        width_in=5.45,
     )
 
     add_heading_2(doc, "7.2 Automated Vehicle Check-In & Slot Allocation")
@@ -912,7 +988,7 @@ def main() -> None:
         doc,
         ARTIFACTS / "app_checkin.png",
         "Figure 7.2: Automated Vehicle Check-In — Plate DL-04-CA-9988 allocated to bay A-102 with live state update.",
-        width_in=5.75,
+        width_in=5.45,
     )
 
     add_heading_2(doc, "7.3 Vehicle Check-Out Settlement & Advance Reservations")
@@ -926,7 +1002,7 @@ def main() -> None:
         doc,
         ARTIFACTS / "app_checkout_reserve.png",
         "Figure 7.3: Vehicle Check-Out & Advance Reservation view — Ticket TKT-1001 settled via UPI (₹120.00); revenue updated to ₹420.00.",
-        width_in=5.75,
+        width_in=5.45,
     )
 
     # ------------------------------------------------------------------
@@ -974,7 +1050,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # SECTION 9 & 10: CONCLUSION, FUTURE SCOPE & REFERENCES
     # ------------------------------------------------------------------
-    add_heading_1(doc, "9. Conclusion & Future Enhancements", page_break=True)
+    add_heading_1(doc, "9. Conclusion & Future Enhancements")
     add_heading_2(doc, "9.1 Project Summary & Engineering Outcomes")
     add_body(
         doc,
