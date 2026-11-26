@@ -39,7 +39,7 @@ class TariffPolicy:
     vehicle_type: VehicleType
     hourly_rate: float
     grace_minutes: int = 15
-    daily_cap: float = 40.0
+    daily_cap: float = 400.0
 
 
 @dataclass

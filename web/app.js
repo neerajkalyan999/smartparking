@@ -1,5 +1,5 @@
 const toastEl = document.getElementById("toast");
-const STORAGE_KEY = "parkiq_demo_state_v1";
+const STORAGE_KEY = "parkiq_demo_state_inr_v1";
 
 function showToast(message, isError = false) {
   toastEl.textContent = message;
@@ -17,10 +17,10 @@ function createSeedDemoState() {
   const isoAhead = (mins) => new Date(now + mins * 60000).toISOString();
   return {
     tariffs: [
-      { vehicle_type: "MOTORCYCLE", hourly_rate: 2.0, grace_minutes: 15, daily_cap: 16.0 },
-      { vehicle_type: "CAR", hourly_rate: 4.0, grace_minutes: 15, daily_cap: 32.0 },
-      { vehicle_type: "SUV", hourly_rate: 5.5, grace_minutes: 15, daily_cap: 44.0 },
-      { vehicle_type: "EV", hourly_rate: 6.0, grace_minutes: 15, daily_cap: 48.0 },
+      { vehicle_type: "MOTORCYCLE", hourly_rate: 20.0, grace_minutes: 15, daily_cap: 160.0 },
+      { vehicle_type: "CAR", hourly_rate: 40.0, grace_minutes: 15, daily_cap: 320.0 },
+      { vehicle_type: "SUV", hourly_rate: 55.0, grace_minutes: 15, daily_cap: 440.0 },
+      { vehicle_type: "EV", hourly_rate: 60.0, grace_minutes: 15, daily_cap: 480.0 },
     ],
     slots: [
       { slot_id: "A-101", zone: "Zone A", floor: 1, supported_type: "CAR", status: "OCCUPIED", has_ev_charger: 0 },
@@ -48,16 +48,16 @@ function createSeedDemoState() {
       { ticket_id: "TKT-1004", plate_number: "UP-16-XY-5540", vehicle_type: "SUV", slot_id: "B-104", entry_time: isoAgo(100), exit_time: null, amount_due: 0, status: "ACTIVE" },
       { ticket_id: "TKT-1001", plate_number: "DL-01-AB-4321", vehicle_type: "CAR", slot_id: "A-101", entry_time: isoAgo(138), exit_time: null, amount_due: 0, status: "ACTIVE" },
       { ticket_id: "TKT-1003", plate_number: "MH-12-EV-9001", vehicle_type: "EV", slot_id: "B-101", entry_time: isoAgo(185), exit_time: null, amount_due: 0, status: "ACTIVE" },
-      { ticket_id: "TKT-0999", plate_number: "TN-07-EV-3302", vehicle_type: "EV", slot_id: "B-102", entry_time: isoAgo(300), exit_time: isoAgo(165), amount_due: 18.0, status: "PAID" },
-      { ticket_id: "TKT-0998", plate_number: "GJ-01-KL-2190", vehicle_type: "CAR", slot_id: "A-102", entry_time: isoAgo(360), exit_time: isoAgo(195), amount_due: 12.0, status: "PAID" },
+      { ticket_id: "TKT-0999", plate_number: "TN-07-EV-3302", vehicle_type: "EV", slot_id: "B-102", entry_time: isoAgo(300), exit_time: isoAgo(165), amount_due: 180.0, status: "PAID" },
+      { ticket_id: "TKT-0998", plate_number: "GJ-01-KL-2190", vehicle_type: "CAR", slot_id: "A-102", entry_time: isoAgo(360), exit_time: isoAgo(195), amount_due: 120.0, status: "PAID" },
     ],
     reservations: [
       { reservation_id: "RES-502", plate_number: "TN-07-EV-3302", vehicle_type: "EV", slot_id: "B-103", owner_name: "Vikram Iyer", start_time: isoAhead(45), end_time: isoAhead(165), status: "CONFIRMED" },
       { reservation_id: "RES-501", plate_number: "DL-09-RS-8812", vehicle_type: "CAR", slot_id: "A-104", owner_name: "Ananya Rao", start_time: isoAhead(25), end_time: isoAhead(205), status: "CONFIRMED" },
     ],
     payments: [
-      { payment_id: "PAY-9002", ticket_id: "TKT-0999", amount: 18.0, method: "CARD", paid_at: isoAgo(165) },
-      { payment_id: "PAY-9001", ticket_id: "TKT-0998", amount: 12.0, method: "UPI", paid_at: isoAgo(195) },
+      { payment_id: "PAY-9002", ticket_id: "TKT-0999", amount: 180.0, method: "CARD", paid_at: isoAgo(165) },
+      { payment_id: "PAY-9001", ticket_id: "TKT-0998", amount: 120.0, method: "UPI", paid_at: isoAgo(195) },
     ],
   };
 }
@@ -272,7 +272,7 @@ function renderDashboard(data) {
   document.getElementById("kpiAvailable").textContent = m.available;
   document.getElementById("kpiOccupied").textContent = `${m.occupied + m.reserved}`;
   document.getElementById("kpiOccupancyPct").textContent = `${m.occupancy_pct}% utilization`;
-  document.getElementById("kpiRevenue").textContent = `$${m.total_revenue.toFixed(2)}`;
+  document.getElementById("kpiRevenue").textContent = `₹${m.total_revenue.toFixed(2)}`;
   document.getElementById("kpiActiveTickets").textContent = `${m.active_tickets} active tickets`;
 
   const grouped = {};
@@ -311,8 +311,8 @@ function renderDashboard(data) {
     .map(
       (t) => `<tr>
         <td><strong>${t.vehicle_type}</strong></td>
-        <td>$${Number(t.hourly_rate).toFixed(2)}/hr</td>
-        <td>$${Number(t.daily_cap).toFixed(2)}</td>
+        <td>₹${Number(t.hourly_rate).toFixed(2)}/hr</td>
+        <td>₹${Number(t.daily_cap).toFixed(2)}</td>
       </tr>`
     )
     .join("");
@@ -325,7 +325,7 @@ function renderDashboard(data) {
         <td>${t.vehicle_type}</td>
         <td><strong>${t.slot_id}</strong></td>
         <td>${formatTime(t.entry_time)}</td>
-        <td>$${Number(t.estimated_fee).toFixed(2)}</td>
+        <td>₹${Number(t.estimated_fee).toFixed(2)}</td>
         <td><span class="badge ${t.status}">${t.status}</span></td>
         <td>${
           t.status === "ACTIVE"
@@ -360,7 +360,7 @@ function renderDashboard(data) {
         <td>${p.payment_id}</td>
         <td>${p.ticket_id}</td>
         <td>${p.method}</td>
-        <td><strong>$${Number(p.amount).toFixed(2)}</strong></td>
+        <td><strong>₹${Number(p.amount).toFixed(2)}</strong></td>
       </tr>`
     )
     .join("");
@@ -383,7 +383,7 @@ async function handleCheckout(ticketId) {
     });
     const r = res.receipt;
     showToast(
-      `Checked out ${r.plate_number} (${r.slot_id}) — Paid $${r.amount_paid.toFixed(2)} [${r.payment_id}]`
+      `Checked out ${r.plate_number} (${r.slot_id}) — Paid ₹${r.amount_paid.toFixed(2)} [${r.payment_id}]`
     );
     await refresh();
   } catch (err) {

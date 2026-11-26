@@ -362,7 +362,7 @@ def main() -> None:
             ["FR-04", "Full-Lot Handling", "When no compatible slot is AVAILABLE, the system shall reject check-in with an informative error without mutating slot state.", "High"],
             ["FR-05", "Advance Reservation", "Users shall be able to reserve an available slot for 1–24 hours; the target slot transitions immediately to RESERVED.", "Medium"],
             ["FR-06", "Reservation Cancellation", "Cancelling a CONFIRMED reservation shall mark it CANCELLED and restore the associated slot back to AVAILABLE.", "Medium"],
-            ["FR-07", "Tariff & Fee Engine", "Exit fee calculation shall apply a 15-minute grace period ($0.00), round elapsed duration up to whole hours, and enforce per-type daily caps.", "High"],
+            ["FR-07", "Tariff & Fee Engine", "Exit fee calculation shall apply a 15-minute grace period (₹0.00), round elapsed duration up to whole hours, and enforce per-type daily caps.", "High"],
             ["FR-08", "Vehicle Check-Out", "Checking out an ACTIVE ticket shall compute the final fee, record a Payment transaction, mark the ticket PAID, and release the slot.", "High"],
             ["FR-09", "Maintenance Control", "Administrators shall toggle AVAILABLE slots to MAINTENANCE (and back), while blocking maintenance on OCCUPIED or RESERVED bays.", "Medium"],
             ["FR-10", "Dashboard Metrics", "System shall aggregate total capacity, available count, occupancy percentage, active tickets, and cumulative settled revenue.", "Medium"],
@@ -471,7 +471,7 @@ def main() -> None:
     add_figure(
         doc,
         ARTIFACTS / "app_checkout_reserve.png",
-        "Figure 7.3: Vehicle Check-Out & Advance Reservation view — Ticket TKT-1001 (A-101) settled via UPI ($12.00), bay released to AVAILABLE, revenue updated to $42.00.",
+        "Figure 7.3: Vehicle Check-Out & Advance Reservation view — Ticket TKT-1001 (A-101) settled via UPI (₹120.00), bay released to AVAILABLE, revenue updated to ₹420.00.",
         width_in=6.4,
     )
 
@@ -485,8 +485,8 @@ def main() -> None:
             ["TC-01", "Walk-in Slot Allocation", "Check in CAR DL-08-ZZ-1111", "Assigns lowest free CAR bay (A-102); status -> OCCUPIED", "PASS"],
             ["TC-02", "Duplicate Plate Guard", "Check in already-parked DL-01-AB-4321", "Raises ParkingError; no duplicate ticket created", "PASS"],
             ["TC-03", "Full-Lot Rejection", "Check in 2nd SUV when only 1 SUV bay free", "1st succeeds (B-105); 2nd raises ParkingError", "PASS"],
-            ["TC-04", "Grace Period Billing", "Calculate CAR fee for 14-minute stay", "Returns $0.00 (within 15-min grace period)", "PASS"],
-            ["TC-05", "Ceiling Hour & Daily Cap", "Calculate CAR fee for 2h10m and 12h00m", "Returns $12.00 (3h) and $32.00 (daily cap)", "PASS"],
+            ["TC-04", "Grace Period Billing", "Calculate CAR fee for 14-minute stay", "Returns ₹0.00 (within 15-min grace period)", "PASS"],
+            ["TC-05", "Ceiling Hour & Daily Cap", "Calculate CAR fee for 2h10m and 12h00m", "Returns ₹120.00 (3h) and ₹320.00 (daily cap)", "PASS"],
             ["TC-06", "Checkout & Slot Release", "Check out TKT-1002 via UPI", "Ticket -> PAID, payment recorded, A-103 -> AVAILABLE", "PASS"],
             ["TC-07", "Double Checkout Guard", "Check out already-settled TKT-0998", "Raises ParkingError; prevents double billing", "PASS"],
             ["TC-08", "Reserved Arrival Check-In", "Reserve EV MH-02-EV-7777 then check in", "Claims pre-assigned bay B-102 cleanly", "PASS"],

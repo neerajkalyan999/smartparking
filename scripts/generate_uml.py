@@ -378,7 +378,7 @@ def build_activity() -> tuple[str, int, int]:
     {act(420, 630, 320, 40, "Calculate Fee (15m Grace + Daily Cap)")}
     <line x1="420" y1="650" x2="420" y2="670" stroke="#0f172a" stroke-width="1.7" marker-end="url(#arrow)"/>
 
-    {dec(420, 698, "Fee > $0.00?")}
+    {dec(420, 698, "Fee > ₹0.00?")}
     <path d="M 515 698 L 690 698 L 690 718" fill="none" stroke="#0f172a" stroke-width="1.7" marker-end="url(#arrow)"/>
     <text x="595" y="690" text-anchor="middle" class="small">[Yes]</text>
     {act(690, 738, 220, 38, "Process UPI / Card Payment", "#f0fdf4")}

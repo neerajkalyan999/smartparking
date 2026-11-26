@@ -100,7 +100,7 @@ def main() -> None:
             )
             r = co["receipt"]
             msg2 = urllib.parse.quote(
-                f"Checked out {r['plate_number']} ({r['slot_id']}) — Paid ${r['amount_paid']:.2f} [{r['payment_id']}]"
+                f"Checked out {r['plate_number']} ({r['slot_id']}) — Paid ₹{r['amount_paid']:.2f} [{r['payment_id']}]"
             )
             snap(browser, f"{base}/?tab=reserve&toast={msg2}", ARTIFACTS / "app_checkout_reserve.png")
         finally:

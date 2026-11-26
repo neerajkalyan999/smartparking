@@ -48,7 +48,7 @@ class SmartParkingTestSuite(unittest.TestCase):
             self.service.check_in("KA-01-SV-1002", VehicleType.SUV, "Driver Two")
 
     def test_tc04_fee_grace_period_zero_charge(self) -> None:
-        """TC-04: Exits within the 15-minute grace period incur $0.00 fee."""
+        """TC-04: Exits within the 15-minute grace period incur ₹0.00 fee."""
         t0 = datetime(2026, 11, 26, 10, 0, 0)
         fee = self.service.calculate_fee(VehicleType.CAR, t0, t0 + timedelta(minutes=14))
         self.assertEqual(fee, 0.0)
@@ -56,10 +56,10 @@ class SmartParkingTestSuite(unittest.TestCase):
     def test_tc05_fee_ceiling_hours_and_daily_cap(self) -> None:
         """TC-05: Partial hours round up and total fee is capped at the vehicle's daily cap."""
         t0 = datetime(2026, 11, 26, 9, 0, 0)
-        # 2h 10m -> 3 billable hours * $4.00 = $12.00
-        self.assertEqual(self.service.calculate_fee(VehicleType.CAR, t0, t0 + timedelta(hours=2, minutes=10)), 12.0)
-        # 12h -> 12 * $4.00 = $48.00, capped at $32.00
-        self.assertEqual(self.service.calculate_fee(VehicleType.CAR, t0, t0 + timedelta(hours=12)), 32.0)
+        # 2h 10m -> 3 billable hours * ₹40.00 = ₹120.00
+        self.assertEqual(self.service.calculate_fee(VehicleType.CAR, t0, t0 + timedelta(hours=2, minutes=10)), 120.0)
+        # 12h -> 12 * ₹40.00 = ₹480.00, capped at ₹320.00
+        self.assertEqual(self.service.calculate_fee(VehicleType.CAR, t0, t0 + timedelta(hours=12)), 320.0)
 
     def test_tc06_checkout_frees_slot_and_records_payment(self) -> None:
         """TC-06: Checkout marks ticket PAID, creates payment record, and releases slot."""

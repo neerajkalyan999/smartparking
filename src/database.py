@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS tariffs (
     vehicle_type TEXT PRIMARY KEY,
     hourly_rate REAL NOT NULL,
     grace_minutes INTEGER NOT NULL DEFAULT 15,
-    daily_cap REAL NOT NULL DEFAULT 40.0
+    daily_cap REAL NOT NULL DEFAULT 400.0
 );
 
 CREATE TABLE IF NOT EXISTS parking_slots (
@@ -95,10 +95,10 @@ class ParkingDatabase:
 
     def _seed_tariffs(self, conn: sqlite3.Connection) -> None:
         tariffs = [
-            ("MOTORCYCLE", 2.00, 15, 16.00),
-            ("CAR", 4.00, 15, 32.00),
-            ("SUV", 5.50, 15, 44.00),
-            ("EV", 6.00, 15, 48.00),
+            ("MOTORCYCLE", 20.00, 15, 160.00),
+            ("CAR", 40.00, 15, 320.00),
+            ("SUV", 55.00, 15, 440.00),
+            ("EV", 60.00, 15, 480.00),
         ]
         conn.executemany(
             """
@@ -169,8 +169,8 @@ class ParkingDatabase:
                 ("TKT-1004", "UP-16-XY-5540", "SUV", "B-104", (now - timedelta(hours=1, minutes=40)).isoformat(), None, 0.0, "ACTIVE"),
                 ("TKT-1005", "HR-26-MC-1024", "MOTORCYCLE", "C-201", (now - timedelta(minutes=35)).isoformat(), None, 0.0, "ACTIVE"),
                 # Completed historical tickets for revenue analytics
-                ("TKT-0998", "GJ-01-KL-2190", "CAR", "A-102", (now - timedelta(hours=6)).isoformat(), (now - timedelta(hours=3, minutes=15)).isoformat(), 12.00, "PAID"),
-                ("TKT-0999", "TN-07-EV-3302", "EV", "B-102", (now - timedelta(hours=5)).isoformat(), (now - timedelta(hours=2, minutes=45)).isoformat(), 18.00, "PAID"),
+                ("TKT-0998", "GJ-01-KL-2190", "CAR", "A-102", (now - timedelta(hours=6)).isoformat(), (now - timedelta(hours=3, minutes=15)).isoformat(), 120.00, "PAID"),
+                ("TKT-0999", "TN-07-EV-3302", "EV", "B-102", (now - timedelta(hours=5)).isoformat(), (now - timedelta(hours=2, minutes=45)).isoformat(), 180.00, "PAID"),
             ]
             conn.executemany(
                 """
@@ -195,8 +195,8 @@ class ParkingDatabase:
             )
 
             payments = [
-                ("PAY-9001", "TKT-0998", 12.00, "UPI", (now - timedelta(hours=3, minutes=15)).isoformat()),
-                ("PAY-9002", "TKT-0999", 18.00, "CARD", (now - timedelta(hours=2, minutes=45)).isoformat()),
+                ("PAY-9001", "TKT-0998", 120.00, "UPI", (now - timedelta(hours=3, minutes=15)).isoformat()),
+                ("PAY-9002", "TKT-0999", 180.00, "CARD", (now - timedelta(hours=2, minutes=45)).isoformat()),
             ]
             conn.executemany(
                 "INSERT INTO payments (payment_id, ticket_id, amount, method, paid_at) VALUES (?, ?, ?, ?, ?)",
