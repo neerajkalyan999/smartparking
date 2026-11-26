@@ -8,6 +8,7 @@ from pathlib import Path
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Inches, Pt, RGBColor
@@ -182,6 +183,34 @@ def add_callout(doc: Document, title: str, text: str) -> None:
     sp.paragraph_format.space_after = Pt(4)
 
 
+def add_hyperlink(paragraph, url: str, text: str, font_size_pt: float = 9.2) -> None:
+    part = paragraph.part
+    r_id = part.relate_to(url, RT.HYPERLINK, is_external=True)
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+    new_run = OxmlElement("w:r")
+    rPr = OxmlElement("w:rPr")
+    rFonts = OxmlElement("w:rFonts")
+    rFonts.set(qn("w:ascii"), "Calibri")
+    rFonts.set(qn("w:hAnsi"), "Calibri")
+    rPr.append(rFonts)
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), str(int(font_size_pt * 2)))
+    rPr.append(sz)
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "1D4ED8")
+    rPr.append(color)
+    u = OxmlElement("w:u")
+    u.set(qn("w:val"), "single")
+    rPr.append(u)
+    new_run.append(rPr)
+    t = OxmlElement("w:t")
+    t.text = text
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+
+
 def add_styled_table(doc: Document, headers: list[str], rows: list[list[str]], col_widths: list[float]) -> None:
     table = doc.add_table(rows=1 + len(rows), cols=len(headers))
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -215,17 +244,20 @@ def add_styled_table(doc: Document, headers: list[str], rows: list[list[str]], c
             p = cell.paragraphs[0]
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing = 1.12
-            r = p.add_run(val)
-            r.font.name = "Calibri"
-            r.font.size = Pt(9.2)
-            if c_idx == 0:
-                r.font.bold = True
-                r.font.color.rgb = NAVY
-            elif val == "PASS":
-                r.font.bold = True
-                r.font.color.rgb = GREEN
+            if val.startswith(("http://", "https://")):
+                add_hyperlink(p, val, val, font_size_pt=9.2)
             else:
-                r.font.color.rgb = SLATE
+                r = p.add_run(val)
+                r.font.name = "Calibri"
+                r.font.size = Pt(9.2)
+                if c_idx == 0:
+                    r.font.bold = True
+                    r.font.color.rgb = NAVY
+                elif val == "PASS":
+                    r.font.bold = True
+                    r.font.color.rgb = GREEN
+                else:
+                    r.font.color.rgb = SLATE
 
     sp = doc.add_paragraph()
     sp.paragraph_format.space_after = Pt(4)
@@ -986,10 +1018,19 @@ def main() -> None:
         p.paragraph_format.left_indent = Inches(0.28)
         p.paragraph_format.first_line_indent = Inches(-0.28)
         p.paragraph_format.line_spacing = 1.15
-        r = p.add_run(ref)
-        r.font.name = "Calibri"
-        r.font.size = Pt(9.8)
-        r.font.color.rgb = SLATE
+        if "https://" in ref:
+            prefix, url = ref.split("https://", 1)
+            full_url = "https://" + url
+            r = p.add_run(prefix)
+            r.font.name = "Calibri"
+            r.font.size = Pt(9.8)
+            r.font.color.rgb = SLATE
+            add_hyperlink(p, full_url, full_url, font_size_pt=9.8)
+        else:
+            r = p.add_run(ref)
+            r.font.name = "Calibri"
+            r.font.size = Pt(9.8)
+            r.font.color.rgb = SLATE
 
     try:
         doc.save(OUT_DOCX)
