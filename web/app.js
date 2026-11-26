@@ -1,4 +1,5 @@
 const toastEl = document.getElementById("toast");
+const STORAGE_KEY = "parkiq_demo_state_v1";
 
 function showToast(message, isError = false) {
   toastEl.textContent = message;
@@ -9,14 +10,254 @@ function showToast(message, isError = false) {
   }, 5000);
 }
 
+// --- Client-side fallback store for static hosting (e.g., GitHub Pages) ---
+function createSeedDemoState() {
+  const now = Date.now();
+  const isoAgo = (mins) => new Date(now - mins * 60000).toISOString();
+  const isoAhead = (mins) => new Date(now + mins * 60000).toISOString();
+  return {
+    tariffs: [
+      { vehicle_type: "MOTORCYCLE", hourly_rate: 2.0, grace_minutes: 15, daily_cap: 16.0 },
+      { vehicle_type: "CAR", hourly_rate: 4.0, grace_minutes: 15, daily_cap: 32.0 },
+      { vehicle_type: "SUV", hourly_rate: 5.5, grace_minutes: 15, daily_cap: 44.0 },
+      { vehicle_type: "EV", hourly_rate: 6.0, grace_minutes: 15, daily_cap: 48.0 },
+    ],
+    slots: [
+      { slot_id: "A-101", zone: "Zone A", floor: 1, supported_type: "CAR", status: "OCCUPIED", has_ev_charger: 0 },
+      { slot_id: "A-102", zone: "Zone A", floor: 1, supported_type: "CAR", status: "AVAILABLE", has_ev_charger: 0 },
+      { slot_id: "A-103", zone: "Zone A", floor: 1, supported_type: "CAR", status: "OCCUPIED", has_ev_charger: 0 },
+      { slot_id: "A-104", zone: "Zone A", floor: 1, supported_type: "CAR", status: "RESERVED", has_ev_charger: 0 },
+      { slot_id: "A-105", zone: "Zone A", floor: 1, supported_type: "CAR", status: "AVAILABLE", has_ev_charger: 0 },
+      { slot_id: "A-106", zone: "Zone A", floor: 1, supported_type: "CAR", status: "AVAILABLE", has_ev_charger: 0 },
+      { slot_id: "B-101", zone: "Zone B", floor: 1, supported_type: "EV", status: "OCCUPIED", has_ev_charger: 1 },
+      { slot_id: "B-102", zone: "Zone B", floor: 1, supported_type: "EV", status: "AVAILABLE", has_ev_charger: 1 },
+      { slot_id: "B-103", zone: "Zone B", floor: 1, supported_type: "EV", status: "RESERVED", has_ev_charger: 1 },
+      { slot_id: "B-104", zone: "Zone B", floor: 1, supported_type: "SUV", status: "OCCUPIED", has_ev_charger: 0 },
+      { slot_id: "B-105", zone: "Zone B", floor: 1, supported_type: "SUV", status: "AVAILABLE", has_ev_charger: 0 },
+      { slot_id: "B-106", zone: "Zone B", floor: 1, supported_type: "SUV", status: "MAINTENANCE", has_ev_charger: 0 },
+      { slot_id: "C-201", zone: "Zone C", floor: 2, supported_type: "MOTORCYCLE", status: "OCCUPIED", has_ev_charger: 0 },
+      { slot_id: "C-202", zone: "Zone C", floor: 2, supported_type: "MOTORCYCLE", status: "AVAILABLE", has_ev_charger: 0 },
+      { slot_id: "C-203", zone: "Zone C", floor: 2, supported_type: "MOTORCYCLE", status: "AVAILABLE", has_ev_charger: 0 },
+      { slot_id: "C-204", zone: "Zone C", floor: 2, supported_type: "MOTORCYCLE", status: "AVAILABLE", has_ev_charger: 0 },
+      { slot_id: "C-205", zone: "Zone C", floor: 2, supported_type: "CAR", status: "AVAILABLE", has_ev_charger: 0 },
+      { slot_id: "C-206", zone: "Zone C", floor: 2, supported_type: "CAR", status: "AVAILABLE", has_ev_charger: 0 },
+    ],
+    tickets: [
+      { ticket_id: "TKT-1005", plate_number: "HR-26-MC-1024", vehicle_type: "MOTORCYCLE", slot_id: "C-201", entry_time: isoAgo(35), exit_time: null, amount_due: 0, status: "ACTIVE" },
+      { ticket_id: "TKT-1002", plate_number: "KA-05-MN-7789", vehicle_type: "CAR", slot_id: "A-103", entry_time: isoAgo(52), exit_time: null, amount_due: 0, status: "ACTIVE" },
+      { ticket_id: "TKT-1004", plate_number: "UP-16-XY-5540", vehicle_type: "SUV", slot_id: "B-104", entry_time: isoAgo(100), exit_time: null, amount_due: 0, status: "ACTIVE" },
+      { ticket_id: "TKT-1001", plate_number: "DL-01-AB-4321", vehicle_type: "CAR", slot_id: "A-101", entry_time: isoAgo(138), exit_time: null, amount_due: 0, status: "ACTIVE" },
+      { ticket_id: "TKT-1003", plate_number: "MH-12-EV-9001", vehicle_type: "EV", slot_id: "B-101", entry_time: isoAgo(185), exit_time: null, amount_due: 0, status: "ACTIVE" },
+      { ticket_id: "TKT-0999", plate_number: "TN-07-EV-3302", vehicle_type: "EV", slot_id: "B-102", entry_time: isoAgo(300), exit_time: isoAgo(165), amount_due: 18.0, status: "PAID" },
+      { ticket_id: "TKT-0998", plate_number: "GJ-01-KL-2190", vehicle_type: "CAR", slot_id: "A-102", entry_time: isoAgo(360), exit_time: isoAgo(195), amount_due: 12.0, status: "PAID" },
+    ],
+    reservations: [
+      { reservation_id: "RES-502", plate_number: "TN-07-EV-3302", vehicle_type: "EV", slot_id: "B-103", owner_name: "Vikram Iyer", start_time: isoAhead(45), end_time: isoAhead(165), status: "CONFIRMED" },
+      { reservation_id: "RES-501", plate_number: "DL-09-RS-8812", vehicle_type: "CAR", slot_id: "A-104", owner_name: "Ananya Rao", start_time: isoAhead(25), end_time: isoAhead(205), status: "CONFIRMED" },
+    ],
+    payments: [
+      { payment_id: "PAY-9002", ticket_id: "TKT-0999", amount: 18.0, method: "CARD", paid_at: isoAgo(165) },
+      { payment_id: "PAY-9001", ticket_id: "TKT-0998", amount: 12.0, method: "UPI", paid_at: isoAgo(195) },
+    ],
+  };
+}
+
+function loadDemoStore() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    const seeded = createSeedDemoState();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+    return seeded;
+  }
+  return JSON.parse(raw);
+}
+
+function saveDemoStore(store) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+}
+
+function calcDemoFee(store, vehicleType, entryIso, exitDate = new Date()) {
+  const tariff = store.tariffs.find((t) => t.vehicle_type === vehicleType);
+  const mins = (exitDate.getTime() - new Date(entryIso).getTime()) / 60000;
+  if (mins <= tariff.grace_minutes) return 0.0;
+  const hrs = Math.ceil(mins / 60);
+  return Math.round(Math.min(hrs * tariff.hourly_rate, tariff.daily_cap) * 100) / 100;
+}
+
+function buildDemoDashboard(store) {
+  const counts = { AVAILABLE: 0, OCCUPIED: 0, RESERVED: 0, MAINTENANCE: 0 };
+  for (const s of store.slots) counts[s.status] = (counts[s.status] || 0) + 1;
+  const now = new Date();
+  const tickets = store.tickets.map((t) => ({
+    ...t,
+    estimated_fee: t.status === "ACTIVE" ? calcDemoFee(store, t.vehicle_type, t.entry_time, now) : t.amount_due,
+  }));
+  const totalSlots = store.slots.length;
+  const totalRevenue = store.payments.reduce((acc, p) => acc + Number(p.amount), 0);
+  return {
+    metrics: {
+      total_slots: totalSlots,
+      available: counts.AVAILABLE,
+      occupied: counts.OCCUPIED,
+      reserved: counts.RESERVED,
+      maintenance: counts.MAINTENANCE,
+      occupancy_pct: totalSlots ? Math.round(((counts.OCCUPIED + counts.RESERVED) / totalSlots) * 1000) / 10 : 0,
+      total_revenue: Math.round(totalRevenue * 100) / 100,
+      active_tickets: tickets.filter((t) => t.status === "ACTIVE").length,
+    },
+    slots: store.slots,
+    tickets,
+    reservations: store.reservations,
+    payments: store.payments,
+    tariffs: store.tariffs,
+  };
+}
+
+function demoApi(path, body = {}) {
+  const store = loadDemoStore();
+  if (path === "api/dashboard") return buildDemoDashboard(store);
+
+  if (path === "api/checkin") {
+    const plate = (body.plate_number || "").trim().toUpperCase();
+    const owner = (body.owner_name || "").trim();
+    if (!plate || !owner) throw new Error("Plate number and owner name are required.");
+    const active = store.tickets.find((t) => t.plate_number === plate && t.status === "ACTIVE");
+    if (active) throw new Error(`Vehicle ${plate} already has active ticket ${active.ticket_id}.`);
+
+    let slotId = null;
+    const res = store.reservations.find((r) => r.plate_number === plate && r.status === "CONFIRMED");
+    if (res) {
+      res.status = "CHECKED_IN";
+      slotId = res.slot_id;
+    } else {
+      const slot = store.slots.find((s) => s.supported_type === body.vehicle_type && s.status === "AVAILABLE");
+      if (!slot) throw new Error(`No available parking slots for ${body.vehicle_type}.`);
+      slotId = slot.slot_id;
+    }
+    const target = store.slots.find((s) => s.slot_id === slotId);
+    target.status = "OCCUPIED";
+    const ticket = {
+      ticket_id: `TKT-${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
+      plate_number: plate,
+      vehicle_type: body.vehicle_type,
+      slot_id: slotId,
+      entry_time: new Date().toISOString(),
+      exit_time: null,
+      amount_due: 0,
+      status: "ACTIVE",
+    };
+    store.tickets.unshift(ticket);
+    saveDemoStore(store);
+    return { ticket };
+  }
+
+  if (path === "api/checkout") {
+    const t = store.tickets.find((x) => x.ticket_id === body.ticket_id);
+    if (!t || t.status !== "ACTIVE") throw new Error(`Ticket ${body.ticket_id} is not active.`);
+    const now = new Date();
+    const fee = calcDemoFee(store, t.vehicle_type, t.entry_time, now);
+    t.exit_time = now.toISOString();
+    t.amount_due = fee;
+    t.status = "PAID";
+    const slot = store.slots.find((s) => s.slot_id === t.slot_id);
+    if (slot) slot.status = "AVAILABLE";
+    const paymentId = `PAY-${Math.random().toString(16).slice(2, 8).toUpperCase()}`;
+    store.payments.unshift({
+      payment_id: paymentId,
+      ticket_id: t.ticket_id,
+      amount: fee,
+      method: (body.payment_method || "UPI").toUpperCase(),
+      paid_at: now.toISOString(),
+    });
+    saveDemoStore(store);
+    return {
+      receipt: {
+        ticket_id: t.ticket_id,
+        plate_number: t.plate_number,
+        slot_id: t.slot_id,
+        amount_paid: fee,
+        payment_id: paymentId,
+      },
+    };
+  }
+
+  if (path === "api/reservations") {
+    const plate = (body.plate_number || "").trim().toUpperCase();
+    const owner = (body.owner_name || "").trim();
+    if (!plate || !owner) throw new Error("Plate number and owner name are required.");
+    if (store.reservations.find((r) => r.plate_number === plate && r.status === "CONFIRMED")) {
+      throw new Error(`Vehicle ${plate} already has an active reservation.`);
+    }
+    const slot = store.slots.find((s) => s.supported_type === body.vehicle_type && s.status === "AVAILABLE");
+    if (!slot) throw new Error(`No available slot to reserve for ${body.vehicle_type}.`);
+    slot.status = "RESERVED";
+    const res = {
+      reservation_id: `RES-${Math.random().toString(16).slice(2, 7).toUpperCase()}`,
+      plate_number: plate,
+      vehicle_type: body.vehicle_type,
+      slot_id: slot.slot_id,
+      owner_name: owner,
+      start_time: new Date(Date.now() + 1800000).toISOString(),
+      end_time: new Date(Date.now() + (Number(body.duration_hours || 3) * 3600000)).toISOString(),
+      status: "CONFIRMED",
+    };
+    store.reservations.unshift(res);
+    saveDemoStore(store);
+    return { reservation: res };
+  }
+
+  if (path === "api/reservations/cancel") {
+    const r = store.reservations.find((x) => x.reservation_id === body.reservation_id);
+    if (!r || r.status !== "CONFIRMED") throw new Error("Reservation cannot be cancelled.");
+    r.status = "CANCELLED";
+    const slot = store.slots.find((s) => s.slot_id === r.slot_id);
+    if (slot) slot.status = "AVAILABLE";
+    saveDemoStore(store);
+    return { status: "cancelled" };
+  }
+
+  if (path === "api/slots/maintenance") {
+    const slot = store.slots.find((s) => s.slot_id === body.slot_id);
+    if (!slot) throw new Error("Slot not found.");
+    if (slot.status === "OCCUPIED" || slot.status === "RESERVED") {
+      throw new Error(`Slot ${slot.slot_id} is ${slot.status} and cannot enter maintenance.`);
+    }
+    slot.status = body.maintenance ? "MAINTENANCE" : "AVAILABLE";
+    saveDemoStore(store);
+    return { status: "updated" };
+  }
+
+  throw new Error("Unsupported static demo endpoint.");
+}
+
+let useStaticDemo = window.location.hostname.endsWith("github.io");
+
 async function api(path, options = {}) {
-  const res = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "Request failed");
-  return data;
+  const cleanPath = path.replace(/^\/+/, "");
+  if (useStaticDemo) {
+    const body = options.body ? JSON.parse(options.body) : {};
+    return demoApi(cleanPath, body);
+  }
+  try {
+    const res = await fetch(cleanPath, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      useStaticDemo = true;
+      return demoApi(cleanPath, options.body ? JSON.parse(options.body) : {});
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Request failed");
+    return data;
+  } catch (err) {
+    if (err instanceof TypeError) {
+      useStaticDemo = true;
+      return demoApi(cleanPath, options.body ? JSON.parse(options.body) : {});
+    }
+    throw err;
+  }
 }
 
 function formatTime(iso) {
@@ -34,7 +275,6 @@ function renderDashboard(data) {
   document.getElementById("kpiRevenue").textContent = `$${m.total_revenue.toFixed(2)}`;
   document.getElementById("kpiActiveTickets").textContent = `${m.active_tickets} active tickets`;
 
-  // Group slots by Zone + Floor
   const grouped = {};
   for (const s of data.slots) {
     const key = `${s.zone} (Floor ${s.floor})`;
