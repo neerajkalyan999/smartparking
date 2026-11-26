@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ParkIQ — Smart Parking Management System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">P</div>
+      <div>
+        <h1>ParkIQ Smart Parking</h1>
+        <p>Automated Slot Allocation, Reservations &amp; Billing Console</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span class="pill live-pill"><span class="dot"></span> System Online</span>
+      <span class="pill" id="clockPill">--:--:--</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" id="kpiGrid">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Slots</span>
+        <strong class="kpi-value" id="kpiTotal">0</strong>
+        <span class="kpi-sub">Across 3 Zones / 2 Floors</span>
+      </article>
+      <article class="kpi-card accent-green">
+        <span class="kpi-label">Available Now</span>
+        <strong class="kpi-value" id="kpiAvailable">0</strong>
+        <span class="kpi-sub">Ready for allocation</span>
+      </article>
+      <article class="kpi-card accent-blue">
+        <span class="kpi-label">Occupied / Reserved</span>
+        <strong class="kpi-value" id="kpiOccupied">0</strong>
+        <span class="kpi-sub" id="kpiOccupancyPct">0% utilization</span>
+      </article>
+      <article class="kpi-card accent-amber">
+        <span class="kpi-label">Today's Revenue</span>
+        <strong class="kpi-value" id="kpiRevenue">$0.00</strong>
+        <span class="kpi-sub" id="kpiActiveTickets">0 active tickets</span>
+      </article>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <section class="workspace-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Live Parking Slot Map</h2>
+            <p class="muted">Real-time bay telemetry &amp; maintenance control (click Available/Maintenance bay to toggle)</p>
+          </div>
+          <div class="legend">
+            <span class="tag available">Available</span>
+            <span class="tag occupied">Occupied</span>
+            <span class="tag reserved">Reserved</span>
+            <span class="tag maintenance">Maintenance</span>
+          </div>
+        </div>
+        <div id="slotZones" class="zones-container"></div>
+      </div>
+
+      <div class="side-stack">
+        <div class="panel">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="checkin">Vehicle Check-In</button>
+            <button class="tab-btn" data-tab="reserve">Reserve Slot</button>
+          </div>
+
+          <form id="checkinForm" class="form-panel">
+            <label>License Plate
+              <input type="text" id="ciPlate" placeholder="e.g. DL-04-CA-9988" required />
+            </label>
+            <div class="row-2">
+              <label>Vehicle Type
+                <select id="ciType">
+                  <option value="CAR">Car ($4.00/hr)</option>
+                  <option value="SUV">SUV ($5.50/hr)</option>
+                  <option value="EV">EV ($6.00/hr)</option>
+                  <option value="MOTORCYCLE">Motorcycle ($2.00/hr)</option>
+                </select>
+              </label>
+              <label>Driver Name
+                <input type="text" id="ciOwner" placeholder="Full name" required />
+              </label>
+            </div>
+            <label>Contact Phone
+              <input type="text" id="ciPhone" placeholder="e.g. 9876543210" />
+            </label>
+            <button type="submit" class="btn primary">Allocate Slot &amp; Issue Ticket</button>
+          </form>
+
+          <form id="reserveForm" class="form-panel hidden">
+            <label>License Plate
+              <input type="text" id="resPlate" placeholder="e.g. MH-01-XY-2244" required />
+            </label>
+            <div class="row-2">
+              <label>Vehicle Type
+                <select id="resType">
+                  <option value="CAR">Car</option>
+                  <option value="SUV">SUV</option>
+                  <option value="EV">EV</option>
+                  <option value="MOTORCYCLE">Motorcycle</option>
+                </select>
+              </label>
+              <label>Duration (Hours)
+                <input type="number" id="resHours" min="1" max="24" value="3" required />
+              </label>
+            </div>
+            <label>Driver Name
+              <input type="text" id="resOwner" placeholder="Full name" required />
+            </label>
+            <button type="submit" class="btn secondary">Confirm Advance Reservation</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header compact">
+            <h2>Tariff Schedule</h2>
+            <span class="muted">15-min grace period</span>
+          </div>
+          <table class="data-table compact-table">
+            <thead>
+              <tr><th>Type</th><th>Hourly</th><th>Daily Cap</th></tr>
+            </thead>
+            <tbody id="tariffBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-header compact">
+          <h2>Active &amp; Recent Parking Tickets</h2>
+          <span class="muted">Click Check Out to settle fee &amp; release slot</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Plate</th>
+                <th>Type</th>
+                <th>Slot</th>
+                <th>Entry Time</th>
+                <th>Est. / Paid Fee</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header compact">
+          <h2>Reservations &amp; Payments</h2>
+          <span class="muted">Pre-booked arrivals &amp; settled receipts</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Res ID</th>
+                <th>Plate</th>
+                <th>Driver</th>
+                <th>Slot</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reservationsBody"></tbody>
+          </table>
+        </div>
+        <h3 class="subhead">Recent Payment Receipts</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Payment ID</th><th>Ticket</th><th>Method</th><th>Amount</th></tr>
+            </thead>
+            <tbody id="paymentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
